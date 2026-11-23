@@ -6,6 +6,7 @@ namespace App\Core;
 use PDO;
 use App\Application\Products\CreateProduct\CreateProductHandler;
 use App\Infrastructure\Repository\ProductRepository;
+use App\Api\Controllers\ProductsController;
 
 class Container
 {
@@ -26,9 +27,13 @@ class Container
     }
 
     public function createProductHandler(): CreateProductHandler
-{
+    {
     return new CreateProductHandler(
         new ProductRepository($this->pdo())
     );
-}
+    }
+    public function productsController(): ProductsController
+    {
+    return new ProductsController($this->createProductHandler());
+    }
 }

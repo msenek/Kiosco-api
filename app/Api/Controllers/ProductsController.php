@@ -7,7 +7,7 @@ use App\Application\Products\CreateProduct\CreateProductHandler;
 use App\Application\Products\CreateProduct\CreateProductRequest;
 use App\Application\Products\CreateProduct\CreateProductRequestDto;
 
-class ProductController
+class ProductsController
 {
     private CreateProductHandler $createProduct;
     public function __construct(CreateProductHandler $createProduct)

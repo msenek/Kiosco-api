@@ -2,9 +2,13 @@
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Core\Container;
+use App\Core\Router;
 
-$container = new Container();
-$count = $container->pdo()->query('SELECT COUNT(*) FROM users')->fetchColumn();
+$routes = require __DIR__ . '/../config/routes.php';
 
-header('Content-Type: application/json');
-echo json_encode(['status' => 'ok', 'users' => (int) $count]);
+$router = new Router($routes);
+$router->dispatch(
+    $_SERVER['REQUEST_METHOD'],
+    parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH),
+    new Container()
+);
