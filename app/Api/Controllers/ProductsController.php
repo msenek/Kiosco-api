@@ -6,13 +6,17 @@ namespace App\Api\Controllers;
 use App\Application\Products\CreateProduct\CreateProductHandler;
 use App\Application\Products\CreateProduct\CreateProductRequest;
 use App\Application\Products\CreateProduct\CreateProductRequestDto;
+use App\Application\Products\GetAllProducts\GetAllProductsHandler;
 
 class ProductsController
 {
     private CreateProductHandler $createProduct;
-    public function __construct(CreateProductHandler $createProduct)
+    private GetAllProductsHandler $getAllProducts;
+    public function __construct(CreateProductHandler $createProduct, GetAllProductsHandler $getAllProducts)
     {
         $this->createProduct = $createProduct;
+        $this->getAllProducts = $getAllProducts;
+
     }
 
     public function CreateProduct(): void
@@ -24,6 +28,14 @@ class ProductsController
         http_response_code(201);
         header('Content-Type: application/json');
         echo json_encode($response);
+    }
 
+    public function GetAllProducts(): void
+    {
+        $response = $this->getAllProducts->handle();
+
+          http_response_code(200);
+          header('Content-Type: application/json');
+          echo json_encode($response);
     }
 }

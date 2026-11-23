@@ -8,5 +8,7 @@ use App\Domain\Entities\Product;
 
 interface IProductRepository
 {
-    public function CreateProduct(Product $peoduct): Product;
+    public function CreateProduct(Product $product): Product;
+    public function GetAllProducts(): Array;
 }
+
