@@ -5,10 +5,10 @@ use App\Core\Container;
 
 return [
     'GET' => [
-        '/products' => fn(Container $c) => $c->productsController()->GetAllProducts(),
+        '/products' => fn(Container $c) => $c->productsController()->getAllProducts(),
     ],
     'POST' => [
-        '/products' => fn(Container $c) => $c->ProductsController()->CreateProduct(),
+        '/products' => fn(Container $c) => $c->productsController()->createProduct(),
     ],
     
 ];

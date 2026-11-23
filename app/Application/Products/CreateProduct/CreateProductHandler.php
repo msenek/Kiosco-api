@@ -22,7 +22,7 @@ class CreateProductHandler
         $product->priceCents = $request->priceCents;
         $product->stock = $request->stock;
 
-        $saved = $this->products->CreateProduct($product);
+        $saved = $this->products->createProduct($product);
 
         $response = new CreateProductResponseDto();
         $response->id = $saved->id;

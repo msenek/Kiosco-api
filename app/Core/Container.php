@@ -8,7 +8,6 @@ use App\Application\Products\CreateProduct\CreateProductHandler;
 use App\Infrastructure\Repository\ProductRepository;
 use App\Api\Controllers\ProductsController;
 use App\Application\Products\GetAllProducts\GetAllProductsHandler;
-use App\Application\Products\ListProducts\ListProductsHandler;
 
 class Container
 {
@@ -41,7 +40,7 @@ class Container
         $this->GetAllProductsHandler()
     );
 }
-    public function GetAllProductsHandler(): GetAllProductsHandler
+    public function getAllProductsHandler(): GetAllProductsHandler
 {
     return new GetAllProductsHandler(
         new ProductRepository($this->pdo())

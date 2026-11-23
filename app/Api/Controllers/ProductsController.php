@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace App\Api\Controllers;
 
 use App\Application\Products\CreateProduct\CreateProductHandler;
-use App\Application\Products\CreateProduct\CreateProductRequest;
 use App\Application\Products\CreateProduct\CreateProductRequestDto;
 use App\Application\Products\GetAllProducts\GetAllProductsHandler;
 
@@ -19,7 +18,7 @@ class ProductsController
 
     }
 
-    public function CreateProduct(): void
+    public function createProduct(): void
     {
         $data = json_decode(file_get_contents('php://input'), true) ?? [];
 
@@ -30,7 +29,7 @@ class ProductsController
         echo json_encode($response);
     }
 
-    public function GetAllProducts(): void
+    public function getAllProducts(): void
     {
         $response = $this->getAllProducts->handle();
 

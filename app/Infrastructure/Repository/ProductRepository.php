@@ -17,7 +17,7 @@ class ProductRepository implements IProductRepository
     }
 
 
-    public function CreateProduct(Product $product): Product
+    public function createProduct(Product $product): Product
     {
         $stmt = $this->pdo->prepare(
             'INSERT INTO products (name, price_cents, stock)
@@ -33,7 +33,7 @@ class ProductRepository implements IProductRepository
         return $product;
     }
 
-    public function GetAllProducts(): array
+    public function getAllProducts(): array
     {
         $stmt = $this->pdo->query('SELECT id, name, price_cents, stock FROM products ORDER BY id');
 
