@@ -5,9 +5,10 @@ namespace App\Core;
 
 use PDO;
 use App\Application\Products\CreateProduct\CreateProductHandler;
+use App\Application\Products\CreateProduct\CreateProductValidator;
+use App\Application\Products\GetAllProducts\GetAllProductsHandler;
 use App\Infrastructure\Repository\ProductRepository;
 use App\Api\Controllers\ProductsController;
-use App\Application\Products\GetAllProducts\GetAllProductsHandler;
 
 class Container
 {
@@ -29,21 +30,24 @@ class Container
 
     public function createProductHandler(): CreateProductHandler
     {
-    return new CreateProductHandler(
-        new ProductRepository($this->pdo())
-    );
+        return new CreateProductHandler(
+            new ProductRepository($this->pdo()),
+            new CreateProductValidator()
+        );
     }
-    public function productsController(): ProductsController
-{
-    return new ProductsController(
-        $this->createProductHandler(),
-        $this->GetAllProductsHandler()
-    );
-}
+
     public function getAllProductsHandler(): GetAllProductsHandler
-{
-    return new GetAllProductsHandler(
-        new ProductRepository($this->pdo())
-    );
-}
+    {
+        return new GetAllProductsHandler(
+            new ProductRepository($this->pdo())
+        );
+    }
+
+    public function productsController(): ProductsController
+    {
+        return new ProductsController(
+            $this->createProductHandler(),
+            $this->getAllProductsHandler()
+        );
+    }
 }

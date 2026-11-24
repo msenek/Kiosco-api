@@ -9,14 +9,21 @@ use App\Domain\Entities\Product;
 class CreateProductHandler 
 {
     private IProductRepository $products;
-    public function __construct(IProductRepository $products)
+    private CreateProductValidator $validator;
+
+    public function __construct(IProductRepository $products, CreateProductValidator $validator)
     {
         $this->products = $products;
+        $this->validator = $validator;
+
     }
 
 
     public function handle(CreateProductRequestDto $request): CreateProductResponseDto
     {
+        $this->validator->validate($request);
+
+        
         $product = new Product();
         $product->name = $request->name;
         $product->priceCents = $request->priceCents;

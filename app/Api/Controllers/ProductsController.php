@@ -20,21 +20,17 @@ class ProductsController
 
     public function createProduct(): void
     {
-        $data = json_decode(file_get_contents('php://input'), true) ?? [];
+        $data = read_json_body();
 
         $response = $this->createProduct->handle(CreateProductRequestDto::fromArray($data));
 
-        http_response_code(201);
-        header('Content-Type: application/json');
-        echo json_encode($response);
+        json_response($data, $status = 200);
     }
 
     public function getAllProducts(): void
     {
         $response = $this->getAllProducts->handle();
 
-          http_response_code(200);
-          header('Content-Type: application/json');
-          echo json_encode($response);
+          json_response($response, $status = 200);
     }
 }
