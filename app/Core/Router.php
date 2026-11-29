@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Application\Exceptions\NotFoundException;
+
 class Router
 {
     private array $routes;
@@ -14,15 +16,26 @@ class Router
 
     public function dispatch(string $method, string $path, Container $container): void
     {
-        $action = $this->routes[$method][$path] ?? null;
+        foreach ($this->routes[$method] ?? [] as $pattern => $action) {
+            $params = $this->match($pattern, $path);
 
-        if ($action === null) {
-            http_response_code(404);
-            header('Content-Type: application/json');
-            echo json_encode(['message' => 'Ruta no encontrada']);
-            return;
+            if ($params !== null) {
+                $action($container, $params);
+                return;
+            }
         }
 
-        $action($container);
+        throw new NotFoundException('Ruta no encontrada.');
+    }
+
+    private function match(string $pattern, string $path): ?array
+    {
+        $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>[^/]+)', $pattern) . '$#';
+
+        if (preg_match($regex, $path, $matches) !== 1) {
+            return null;
+        }
+
+        return array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
     }
 }

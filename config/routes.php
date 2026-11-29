@@ -5,10 +5,16 @@ use App\Core\Container;
 
 return [
     'GET' => [
-        '/products' => fn(Container $c) => $c->productsController()->getAllProducts(),
+        '/products'      => fn(Container $c, array $params) => $c->productsController()->getAllProducts(),
+        '/products/{id}' => fn(Container $c, array $params) => $c->productsController()->getProductById((int) $params['id']),
     ],
     'POST' => [
-        '/products' => fn(Container $c) => $c->productsController()->createProduct(),
+        '/products' => fn(Container $c, array $params) => $c->productsController()->createProduct(),
     ],
-    
+    'PUT' => [
+        '/products/{id}' => fn(Container $c, array $params) => $c->productsController()->updateProduct((int) $params['id']),
+    ],
+    'DELETE' => [
+        '/products/{id}' => fn(Container $c, array $params) => $c->productsController()->deleteProduct((int) $params['id']),
+    ],
 ];

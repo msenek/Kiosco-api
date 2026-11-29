@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS products(
     name TEXT NOT NULL,
     price_cents INTEGER NOT NULL CHECK (price_cents > 0),
     stock INTEGER NOT NULL CHECK (stock >= 0),
+    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

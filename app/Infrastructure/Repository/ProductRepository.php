@@ -5,6 +5,7 @@ namespace App\Infrastructure\Repository;
 
 use App\Application\Interfaces\IProductRepository;
 use App\Domain\Entities\Product;
+use Override;
 use PDO;
 
 class ProductRepository implements IProductRepository
@@ -35,7 +36,7 @@ class ProductRepository implements IProductRepository
 
     public function getAllProducts(): array
     {
-        $stmt = $this->pdo->query('SELECT id, name, price_cents, stock FROM products ORDER BY id');
+        $stmt = $this->pdo->query('SELECT id, name, price_cents, stock FROM products WHERE is_active = 1 ORDER BY id');
 
         $products = [];
         foreach ($stmt->fetchAll() as $row)
@@ -50,5 +51,53 @@ class ProductRepository implements IProductRepository
         return $products;
             
     }
+    
+    public function getProductById(int $id): ?Product
+    {
+        $stmt = $this->pdo->prepare('SELECT id, name, price_cents, stock FROM products WHERE id = :id AND is_active = 1');
+        $stmt->execute(['id' => $id]);
+
+        $row = $stmt->fetch();
+
+        if ($row === false)
+            {
+                return null;
+            }
+
+        $product = new Product();
+            $product->id = (int) $row['id'];
+            $product->name = $row['name'];
+            $product->priceCents = (int) $row['priceCents'];
+            $product->stock = (int) $row['stock'];
+
+
+        return $product;
+
+    }
+
+public function updateProduct(Product $product): void
+{
+    $stmt = $this->pdo->prepare(
+        'UPDATE products
+         SET name = :name, price_cents = :price_cents, stock = :stock
+         WHERE id = :id'
+    );
+    $stmt->execute([
+        'name' => $product->name,
+        'price_cents' => $product->priceCents,
+        'stock' => $product->stock,
+        'id' => $product->id,
+    ]);
+}
+
+public function deleteProduct(int $id): bool
+{
+    $stmt = $this->pdo->prepare(
+        'UPDATE products SET is_active = 0 WHERE id = :id AND is_active = 1'
+    );
+    $stmt->execute(['id' => $id]);
+
+    return $stmt->rowCount() > 0;
+}
 
 }
