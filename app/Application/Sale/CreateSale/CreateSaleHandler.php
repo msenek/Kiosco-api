@@ -30,11 +30,11 @@ class CreateSaleHandler
         $this->validator = $validator;
     }
 
-    public function handle(CreateSaleRequestDto $request, int $userId): Sale
+    public function handle(CreateSaleRequestDto $request, int $userId): CreateSaleResponseDto
     {
         $this->validator->validate($request);
 
-        return $this->transactionManager->run(
+        $sale = $this->transactionManager->run(
             function () use ($request, $userId): Sale {
                 $sale = new Sale();
                 $sale->userId = $userId;
@@ -73,5 +73,19 @@ class CreateSaleHandler
                 return $this->saleRepository->createSale($sale);
             }
         );
+        
+        $response = new CreateSaleResponseDto();
+        $response->id = (int) $sale->id;
+        $response->totalCents = $sale->totalCents;
+
+        foreach ($sale->items as $item) {
+        $itemResponse = new CreateSaleItemResponseDto();
+        $itemResponse->productId = $item->productId;
+        $itemResponse->quantity = $item->quantity;
+        $itemResponse->unitPriceCents = $item->unitPriceCents;
+        $response->items[] = $itemResponse;
+    }
+
+        return $response;
     }
 }

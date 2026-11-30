@@ -5,7 +5,6 @@ namespace App\Infrastructure\Repository;
 
 use App\Application\Interfaces\IProductRepository;
 use App\Domain\Entities\Product;
-use Override;
 use PDO;
 
 class ProductRepository implements IProductRepository

@@ -17,7 +17,7 @@ try {
  );
  } catch (ValidationException $e) {
     json_response(['message' => $e->getMessage(), 'errors' => $e->getErrors()], 422);
-} catch (DomainException $e) {
+  } catch (DomainException $e) {
     json_response(['message' => $e->getMessage()], $e->getStatusCode());
 } catch (\Throwable $e) {
     error_log($e->getMessage());

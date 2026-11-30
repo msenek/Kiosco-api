@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 namespace App\Application\Exceptions;
 
 class BusinessRuleException extends DomainException   // 422

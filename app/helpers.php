@@ -1,6 +1,7 @@
 <?php
-
+declare(strict_types=1);
 use App\Application\Exceptions\BadRequestException;
+
 
 function env(string $key, ?string $default = null): ?string
 {

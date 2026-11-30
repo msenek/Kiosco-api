@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Application\Products\GetAllProducts;
 
 use App\Application\Interfaces\IProductRepository;
-use App\Application\Products\GetAllProducts\GetAllProductsResponseDto;
+
 
 class GetAllProductsHandler
 {
@@ -19,7 +19,7 @@ class GetAllProductsHandler
     {
         $responses = [];
 
-        foreach($this->products->GetAllProducts() as $product)
+        foreach($this->products->getAllProducts() as $product)
             {
             $response = new GetAllProductsResponseDto();
             $response->id = $product->id;
