@@ -11,9 +11,14 @@ use App\Application\Products\GetAllProducts\GetAllProductsHandler;
 use App\Application\Products\GetProductById\GetProductByIdHandler;
 use App\Application\Products\UpdateProduct\UpdateProductHandler;
 use App\Application\Products\UpdateProduct\UpdateProductValidator;
-use App\Infrastructure\Repository\ProductRepository;
 use App\Application\Products\DeleteProduct\DeleteProductHandler;
-
+use App\Api\Controllers\SalesController;
+use App\Application\Sale\CreateSale\CreateSaleHandler;
+use App\Application\Sale\CreateSale\CreateSaleValidator;
+use App\Infrastructure\Repository\SaleRepository;
+use App\Infrastructure\Repository\ProductRepository;
+use App\Infrastructure\Persistence\TransactionManager;
+use App\Application\Sale\GetSaleById\GetSaleByIdHandler;
 
 class Container
 {
@@ -74,4 +79,31 @@ class Container
             $this->deleteProductHandler()
         );
     }
+
+    public function createSaleHandler(): CreateSaleHandler
+{
+    $pdo = $this->pdo();
+
+    return new CreateSaleHandler(
+        new SaleRepository($pdo),
+        new ProductRepository($pdo),
+        new TransactionManager($pdo),
+        new CreateSaleValidator()
+    );
+}
+
+public function salesController(): SalesController
+{
+    return new SalesController(
+        $this->createSaleHandler(),
+        $this->getSaleByIdHandler()
+        );
+}
+
+public function getSaleByIdHandler(): GetSaleByIdHandler
+{
+    return new GetSaleByIdHandler(
+        new SaleRepository($this->pdo())
+    );
+}
 }

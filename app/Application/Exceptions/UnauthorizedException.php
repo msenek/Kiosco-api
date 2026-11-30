@@ -5,7 +5,7 @@ namespace App\Application\Exceptions;
 
 class UnauthorizedException extends DomainException         // 401
 {
-    public function __construct(string $message = 'No autenticado.')
+    public function __construct(string $message = 'No authorized.')
     {
         parent::__construct($message, 401);
     }

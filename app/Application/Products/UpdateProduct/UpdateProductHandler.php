@@ -24,7 +24,7 @@ class UpdateProductHandler
         $product = $this->products->getProductById($request->id);
 
         if ($product === null) {
-            throw new NotFoundException('El producto no existe.');
+            throw new NotFoundException('Product not found.');
         }
 
         $product->name = $request->name;

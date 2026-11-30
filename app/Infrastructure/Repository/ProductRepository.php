@@ -67,7 +67,7 @@ class ProductRepository implements IProductRepository
         $product = new Product();
             $product->id = (int) $row['id'];
             $product->name = $row['name'];
-            $product->priceCents = (int) $row['priceCents'];
+            $product->priceCents = (int) $row['price_cents'];
             $product->stock = (int) $row['stock'];
 
 
@@ -80,7 +80,7 @@ public function updateProduct(Product $product): void
     $stmt = $this->pdo->prepare(
         'UPDATE products
          SET name = :name, price_cents = :price_cents, stock = :stock
-         WHERE id = :id'
+         WHERE id = :id AND is_active = 1'
     );
     $stmt->execute([
         'name' => $product->name,
@@ -99,5 +99,19 @@ public function deleteProduct(int $id): bool
 
     return $stmt->rowCount() > 0;
 }
+
+	public function decreaseStock(int $productId, int $quantity): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE products SET stock = stock - :quantity WHERE id = :id AND is_active = 1 AND stock >= :require'
+        );
+        $stmt->execute([
+            'id' => $productId,
+            'require' => $quantity,
+            'quantity' => $quantity
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
 
 }

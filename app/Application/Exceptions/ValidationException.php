@@ -9,7 +9,7 @@ class ValidationException extends DomainException           // 422
 
     public function __construct(array $errors)
     {
-        parent::__construct('Error de validación.', 422);
+        parent::__construct('Validation exception.', 422);
         $this->errors = $errors;
     }
 

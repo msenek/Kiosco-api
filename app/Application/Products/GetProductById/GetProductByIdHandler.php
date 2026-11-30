@@ -21,7 +21,7 @@ class GetProductByIdHandler
 
   if ($product === null) 
         {
-            throw new NotFoundException('Product Not Found.');
+            throw new NotFoundException('Product not found.');
         }
 
         $response = new GetProductByIdResponseDto();

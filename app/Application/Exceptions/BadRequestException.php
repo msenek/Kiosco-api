@@ -5,7 +5,7 @@ namespace App\Application\Exceptions;
 
 class BadRequestException extends DomainException           // 400
 {
-    public function __construct(string $message = 'Solicitud inválida.')
+    public function __construct(string $message = 'Invalid request.')
     {
         parent::__construct($message, 400);
     }

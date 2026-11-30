@@ -40,7 +40,7 @@ class ProductsController
 
         $response = $this->createProduct->handle(CreateProductRequestDto::fromArray($data));
 
-        json_response($data, $status = 200);
+        json_response($response, $status = 200);
     }
 
     public function getAllProducts(): void

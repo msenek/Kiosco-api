@@ -13,5 +13,6 @@ interface IProductRepository
     public function getProductById(int $id): ?Product;
     public function updateProduct(Product $product): void;
     public function deleteProduct(int $id): bool;
+    public function decreaseStock(int $productId, int $quantity): bool;
 }
 
