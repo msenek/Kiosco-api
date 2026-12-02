@@ -19,6 +19,14 @@ use App\Infrastructure\Repository\SaleRepository;
 use App\Infrastructure\Repository\ProductRepository;
 use App\Infrastructure\Persistence\TransactionManager;
 use App\Application\Sale\GetSaleById\GetSaleByIdHandler;
+use App\Application\Interfaces\ISessionService;
+use App\Infrastructure\Services\SessionService;
+use App\Infrastructure\Middleware\AuthMiddleware;
+use App\Api\Controllers\AuthController;
+use App\Application\Auth\Login\LoginHandler;
+use App\Application\Auth\Logout\LogoutHandler;
+use App\Infrastructure\Repository\UserRepository;
+use App\Application\Auth\Login\LoginValidator;
 
 class Container
 {
@@ -38,6 +46,16 @@ class Container
         return $this->pdo;
     }
 
+    public function sessionService(): ISessionService
+{
+    return new SessionService();
+}
+
+public function authMiddleware(): AuthMiddleware
+{
+    return new AuthMiddleware($this->sessionService());
+}
+
     public function createProductHandler(): CreateProductHandler
     {
         return new CreateProductHandler(
@@ -45,6 +63,28 @@ class Container
             new CreateProductValidator()
         );
     }
+ 
+    public function loginHandler(): LoginHandler
+{
+  return new LoginHandler(
+    new UserRepository($this->pdo()),
+    new LoginValidator(),
+    $this->sessionService()
+);
+}
+
+public function logoutHandler(): LogoutHandler
+{
+    return new LogoutHandler($this->sessionService());
+}
+
+public function authController(): AuthController
+{
+    return new AuthController(
+        $this->loginHandler(),
+        $this->logoutHandler()
+    );
+}
 
     public function getAllProductsHandler(): GetAllProductsHandler
     {
@@ -76,7 +116,8 @@ class Container
             $this->getAllProductsHandler(),
             $this->getProductByIdHandler(),
             $this->updateProductHandler(),
-            $this->deleteProductHandler()
+            $this->deleteProductHandler(),
+            $this->authMiddleware()
         );
     }
 
@@ -96,8 +137,9 @@ public function salesController(): SalesController
 {
     return new SalesController(
         $this->createSaleHandler(),
-        $this->getSaleByIdHandler()
-        );
+        $this->getSaleByIdHandler(),
+        $this->authMiddleware()
+    );
 }
 
 public function getSaleByIdHandler(): GetSaleByIdHandler

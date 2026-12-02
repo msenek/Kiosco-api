@@ -10,6 +10,9 @@ return [
         '/sales/{id}'    => fn(Container $c, array $params) => $c->salesController()->getSaleById((int) $params['id']),
     ],
     'POST' => [
+        '/auth/login'  => fn(Container $c, array $params) => $c->authController()->login(),
+        '/auth/logout' => fn(Container $c, array $params) => $c->authController()->logout(),
+
         '/products' => fn(Container $c, array $params) => $c->productsController()->createProduct(),
         '/sales' => fn(Container $c, array $params) => $c->salesController()->createSale(),
     ],

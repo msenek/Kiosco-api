@@ -10,6 +10,7 @@ use App\Application\Products\GetAllProducts\GetAllProductsHandler;
 use App\Application\Products\GetProductById\GetProductByIdHandler;
 use App\Application\Products\UpdateProduct\UpdateProductHandler;
 use App\Application\Products\UpdateProduct\UpdateProductRequestDto;
+use App\Infrastructure\Middleware\AuthMiddleware;
 
 class ProductsController
 {
@@ -18,6 +19,7 @@ class ProductsController
     private GetProductByIdHandler $getProductById;
     private UpdateProductHandler $updateProduct;
     private DeleteProductHandler $deleteProduct;
+    private AuthMiddleware $authMiddleware;
 
     public function __construct(
         CreateProductHandler $createProduct,
@@ -25,6 +27,7 @@ class ProductsController
         GetProductByIdHandler $getProductById,
         UpdateProductHandler  $updateProduct,
         DeleteProductHandler $deleteProduct,
+        AuthMiddleware $authMiddleware,
         )
     {
         $this->createProduct = $createProduct;
@@ -32,10 +35,12 @@ class ProductsController
         $this->getProductById = $getProductById;
         $this->updateProduct = $updateProduct;
         $this->deleteProduct = $deleteProduct;
+        $this->authMiddleware = $authMiddleware;
     }
 
     public function createProduct(): void
     {
+        $this->authMiddleware->requireRole('admin');
         $data = read_json_body();
 
         $response = $this->createProduct->handle(CreateProductRequestDto::fromArray($data));
@@ -45,6 +50,7 @@ class ProductsController
 
     public function getAllProducts(): void
     {
+        $this->authMiddleware->requireLogin();
         $response = $this->getAllProducts->handle();
 
           json_response($response, 200);
@@ -52,6 +58,7 @@ class ProductsController
 
     public function getProductById(int $id): void
     {
+        $this->authMiddleware->requireLogin();
         $response = $this->getProductById->handle($id);
 
         json_response($response, 200);
@@ -59,6 +66,7 @@ class ProductsController
 
     public function updateProduct(int $id): void
     {
+       $this->authMiddleware->requireRole('admin');
        $data = read_json_body();
        $response = $this->updateProduct->handle(UpdateProductRequestDto::fromArray($id, $data));
        json_response($response);
@@ -66,6 +74,7 @@ class ProductsController
 
     public function deleteProduct(int $id): void
     {
+    $this->authMiddleware->requireRole('admin');
     $this->deleteProduct->handle($id);
     http_response_code(204);
     }

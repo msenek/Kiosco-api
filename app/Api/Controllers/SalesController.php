@@ -6,33 +6,39 @@ namespace App\Api\Controllers;
 use App\Application\Sale\CreateSale\CreateSaleHandler;
 use App\Application\Sale\CreateSale\CreateSaleRequestDto;
 use App\Application\Sale\GetSaleById\GetSaleByIdHandler;
+use App\Infrastructure\Middleware\AuthMiddleware;
 
 class SalesController
 {
     private GetSaleByIdHandler $getSaleByIdHandler;
     private CreateSaleHandler $createSaleHandler;
+    private AuthMiddleware $authMiddleware;
 
-    public function __construct(CreateSaleHandler $createSaleHandler, GetSaleByIdHandler $getSaleByIdHandler)
+    public function __construct(CreateSaleHandler $createSaleHandler, GetSaleByIdHandler $getSaleByIdHandler, AuthMiddleware $authMiddleware)
     {
         $this->createSaleHandler = $createSaleHandler;
         $this->getSaleByIdHandler = $getSaleByIdHandler;
+        $this->authMiddleware = $authMiddleware;
+        
         
     }
 
     public function createSale(): void
     {
+        $userId = $this->authMiddleware->requireLogin();
+
         $data = read_json_body();
 
         $request = CreateSaleRequestDto::fromArray($data);
 
-        // ID temporal: reemplazar por el usuario autenticado cuando tenga login.
-        $sale = $this->createSaleHandler->handle($request, 1);
 
-        json_response($sale, 201);
+        json_response($this->createSaleHandler->handle($request, $userId), 201);
     }
 
     public function getSaleById(int $id): void
     {
+        $this->authMiddleware->requireLogin();
+
         $sale = $this->getSaleByIdHandler->handle($id);
 
         json_response($sale, 200);
