@@ -30,7 +30,7 @@ El login usa sesiones de PHP. Al hacer `POST /auth/login` con email y contraseñ
 
 Quién puede qué:
 
-- Sin login: solo `POST /auth/login`. Todo lo demás responde 401.
+- Sin login, solo se puede usar /auth/login y /auth/logout.
 - Cajero: puede ver productos y registrar y ver ventas.
 - Admin: puede todo, y además crear, modificar y borrar productos. Si un cajero intenta eso, responde 403.
 
