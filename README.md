@@ -131,3 +131,6 @@ En PowerShell los errores 401, 403 y 422 aparecen en rojo como si fuera una fall
 - Tests. Quiero empezar por la venta: sin stock, producto que no existe y el cálculo del total.
 - Un reporte de las ventas del día.
 - Poder crear usuarios desde la API. Por ahora solo existen los dos de prueba.
+
+<img width="1280" height="640" alt="KIOSCO API" src="https://github.com/user-attachments/assets/2ff185e5-d332-4023-aacf-91f9e3eb16e8" />
+
