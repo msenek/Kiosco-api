@@ -4,18 +4,18 @@ Es una API para la caja de un kiosco: se cargan productos con su stock y se regi
 
 ## Cómo correrlo
 
-Necesitás PHP (la probé con 8.5) con SQLite habilitado y Composer.
+Necesitás PHP (la probé con 8.5) con SQLite habilitado y Composer. Los comandos son para Windows (PowerShell). En Linux o Mac, en vez de `copy` usá `cp`.
 
 ```
 git clone https://github.com/msenek/kiosco-api.git
 cd kiosco-api
 composer install
-cp .env.example .env
+copy .env.example .env
 php database/setup.php
 php -S localhost:8000 -t public
 ```
 
-En Windows, en vez de `cp` usá `copy`. Si `setup.php` anda bien, muestra los nombres de las 4 tablas.
+Si `setup.php` anda bien, muestra los nombres de las 4 tablas. El servidor queda corriendo en esa terminal, así que para probar hay que abrir otra.
 
 `setup.php` también crea dos usuarios de prueba:
 
@@ -30,7 +30,7 @@ El login usa sesiones de PHP. Al hacer `POST /auth/login` con email y contraseñ
 
 Quién puede qué:
 
-- Sin login, solo se puede usar /auth/login y /auth/logout.
+- Sin login, solo se puede usar `/auth/login` y `/auth/logout`. Todo lo demás responde 401.
 - Cajero: puede ver productos y registrar y ver ventas.
 - Admin: puede todo, y además crear, modificar y borrar productos. Si un cajero intenta eso, responde 403.
 
@@ -46,47 +46,61 @@ Quién puede qué:
 - `POST /sales` registra una venta
 - `GET /sales/{id}` trae una venta con sus productos
 
-## Ejemplos
+## Probarlo
 
-Iniciar sesión como admin y guardar la cookie en un archivo:
+Con el servidor andando, estos comandos recorren todo: login, productos y una venta. Los dos usuarios de prueba ya los crea `setup.php`.
 
-```
-curl -c cookies.txt -X POST http://localhost:8000/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@kiosco.local","password":"admin123"}'
-```
+### En Windows (PowerShell)
 
-Crear un producto mandando la cookie (el precio va en pesos):
+Con `-SessionVariable` se guarda la cookie del login en una variable, y con `-WebSession` se manda en las demás peticiones.
 
 ```
-curl -b cookies.txt -X POST http://localhost:8000/products \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Gaseosa 1.5L","price":1500.50,"stock":10}'
+# 1. Iniciar sesión como admin
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/auth/login -ContentType "application/json" -Body '{"email":"admin@kiosco.local","password":"admin123"}' -SessionVariable admin
+
+# 2. Crear un producto (el precio va en pesos)
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/products -ContentType "application/json" -Body '{"name":"Gaseosa 1.5L","price":1500.50,"stock":10}' -WebSession $admin
+
+# 3. Iniciar sesión como cajero
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/auth/login -ContentType "application/json" -Body '{"email":"cajero@kiosco.local","password":"cajero123"}' -SessionVariable cajero
+
+# 4. Vender 2 unidades
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/sales -ContentType "application/json" -Body '{"items":[{"productId":1,"quantity":2}]}' -WebSession $cajero
+
+# 5. Ver la venta
+Invoke-RestMethod http://localhost:8000/sales/1 -WebSession $cajero
 ```
 
-Respuesta:
+### En Linux, Mac o Git Bash (curl)
+
+Con `-c` se guarda la cookie en un archivo y con `-b` se manda.
 
 ```
-{"id":1,"name":"Gaseosa 1.5L","priceCents":150050,"stock":10}
+# 1. Iniciar sesión como admin
+curl -c admin.txt -X POST http://localhost:8000/auth/login -H "Content-Type: application/json" -d '{"email":"admin@kiosco.local","password":"admin123"}'
+
+# 2. Crear un producto (el precio va en pesos)
+curl -b admin.txt -X POST http://localhost:8000/products -H "Content-Type: application/json" -d '{"name":"Gaseosa 1.5L","price":1500.50,"stock":10}'
+
+# 3. Iniciar sesión como cajero
+curl -c cajero.txt -X POST http://localhost:8000/auth/login -H "Content-Type: application/json" -d '{"email":"cajero@kiosco.local","password":"cajero123"}'
+
+# 4. Vender 2 unidades
+curl -b cajero.txt -X POST http://localhost:8000/sales -H "Content-Type: application/json" -d '{"items":[{"productId":1,"quantity":2}]}'
+
+# 5. Ver la venta
+curl -b cajero.txt http://localhost:8000/sales/1
 ```
 
-Vender 2 unidades de ese producto:
+### Qué tiene que pasar
 
-```
-curl -b cookies.txt -X POST http://localhost:8000/sales \
-  -H "Content-Type: application/json" \
-  -d '{"items":[{"productId":1,"quantity":2}]}'
-```
+- El producto se crea con `"priceCents":150050`, porque guarda el precio en centavos.
+- La venta devuelve `"totalCents":300100`, con el detalle de los productos vendidos.
+- Si pedís un producto sin haber iniciado sesión, responde 401.
+- Si el cajero intenta crear un producto (usando `$cajero` o `cajero.txt` en el paso 2), responde 403.
+- Si el cajero intenta vender más unidades de las que hay (por ejemplo `"quantity":999`), responde 422 y no se descuenta nada.
 
-Respuesta:
-
-```
-{"id":1,"totalCents":300100,"items":[{"productId":1,"quantity":2,"unitPriceCents":150050}]}
-```
-
-Si un dato no es válido o no alcanza el stock, responde 422 con un mensaje explicando qué pasó.
-
-En PowerShell `curl` no es el de verdad. Se puede usar `curl.exe`, Postman, o `Invoke-RestMethod` con `-SessionVariable` en el login y `-WebSession` en las demás peticiones.
+En PowerShell los errores 401, 403 y 422 aparecen en rojo como si fuera una falla, pero es la respuesta esperada.
 
 ## Cosas que decidí
 
