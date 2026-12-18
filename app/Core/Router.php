@@ -30,7 +30,7 @@ class Router
 
     private function match(string $pattern, string $path): ?array
     {
-        $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>[^/]+)', $pattern) . '$#';
+        $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>\d+)', $pattern) . '$#';
 
         if (preg_match($regex, $path, $matches) !== 1) {
             return null;

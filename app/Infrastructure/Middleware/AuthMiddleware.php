@@ -42,4 +42,15 @@ class AuthMiddleware
         }
 
     }
+
+    public function currentRole(): string
+{
+    $role = $this->sessionService->getRole();
+
+    if ($role === null) {
+        throw new UnauthorizedException('You must be logged in.');
+    }
+
+    return $role;
+}
 }

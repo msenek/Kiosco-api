@@ -37,10 +37,10 @@ class SalesController
 
     public function getSaleById(int $id): void
     {
-        $this->authMiddleware->requireLogin();
-
-        $sale = $this->getSaleByIdHandler->handle($id);
+        $userId = $this->authMiddleware->requireLogin();
+        $role   = $this->authMiddleware->currentRole();
+        $sale = $this->getSaleByIdHandler->handle($id, $userId, $role);
 
         json_response($sale, 200);
-    }
+    } 
 }

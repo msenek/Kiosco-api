@@ -13,18 +13,23 @@ class GetSaleByIdHandler
 
 
     public function __construct(ISaleRepository $saleRepository)
-    {
+     {
         $this->saleRepository = $saleRepository;
-    }
+     }
 
-    public function handle(int $id): GetSaleByIdResponseDto
-{
+    public function handle(int $id, int $userId, string $role): GetSaleByIdResponseDto
+ {
     $sale = $this->saleRepository->getSaleById($id);
+
 
     if ($sale === null) {
         throw new NotFoundException("Sale {$id} was not found.");
     }
 
+    if ($role !== 'admin' && $sale->userId !== $userId) {
+        throw new NotFoundException("Sale {$id} was not found.");
+    }
+    
     $response = new GetSaleByIdResponseDto();
     $response->id = (int) $sale->id;
     $response->userId = $sale->userId;
@@ -37,7 +42,7 @@ class GetSaleByIdHandler
         $itemResponse->unitPriceCents = $item->unitPriceCents;
         $response->items[] = $itemResponse;
     }
-
     return $response;
-}
+ }
+    
 }
